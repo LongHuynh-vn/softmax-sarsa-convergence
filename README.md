@@ -23,7 +23,7 @@ SARSA learns action values while it acts by a policy that is computed from these
 
 Let every state have $n\ge2$ actions, let $\gamma$ be the discount and $\beta$ the inverse temperature. The threshold $\gamma_n$ is the solution of
 
-$$(n-1)\,\frac{1+\gamma}{1-\gamma}=e^{2/\gamma}.$$
+$$(n-1)\frac{1+\gamma}{1-\gamma}=e^{2/\gamma}.$$
 
 <p align="center">
 <picture>
