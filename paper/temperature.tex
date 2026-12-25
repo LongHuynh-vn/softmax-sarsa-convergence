@@ -1,0 +1,130 @@
+\section{The temperature threshold}\label{sec:temperature}
+
+We prove \cref{thm:temperature}(a),~(b). A constant can be added to all rewards, so let the expected rewards lie in $[0,R]$. Put $c=\beta R/(1-\gamma)$. Then every fixed point has its entries in $[0,c]$.
+
+\subsection{A weight for perturbations}
+
+\Cref{prop:unique} allows the same perturbation in every entry of the table. This is too generous. After a value close to $c$, almost all future rewards are close to $R$ and most later values are close to $c$. Then there is no room for the large gaps of \cref{lem:sensitivity}, and a perturbation cannot grow. The same is true close to $0$.
+So we give a value $y\in[0,c]$ its own size $W(y)$ of a typical perturbation. Two operations must be compatible with these sizes. Averaging over the next states requires that $W$ is concave, and the softmax average requires \eqref{eq:adm}.
+
+\begin{definition}\label{def:cn}
+A concave function $W:[0,c]\to(0,\infty)$ is \emph{admissible} if
+\begin{equation}\label{eq:adm}
+  \sum_{i=1}^n\abs{\partial_im(y)}\,W(y_i)\le W(m(y))\qquad\text{for all }y\in[0,c]^n .
+\end{equation}
+Let $c_n$ be the supremum of all $c>0$ for which an admissible function on $[0,c]$ exists.
+\end{definition}
+
+An admissible function stays admissible on every shorter interval. So one exists if $c<c_n$.
+
+We have $1\le c_n\le2\lambda_n+2$. Indeed, if $c\le1$, then $y_i-m(y)\ge-1$, all derivatives in \eqref{eq:dm} are nonnegative and sum to one, and $W\equiv1$ is admissible.
+Now let $W$ be admissible on $[0,c]$, suppose that $c\ge2\lambda+2$ with $\lambda=\lambda_n$, and take the vector $y$ with one entry $\frac c2+\lambda-1$ and $n-1$ entries $\frac c2-\lambda-1$. By \cref{lem:sensitivity}, $m(y)=\frac c2$, and \eqref{eq:adm} says
+\[
+  \tfrac{\lambda+1}2\,W\bigl(\tfrac c2+\lambda-1\bigr)+\tfrac{\lambda-1}2\,W\bigl(\tfrac c2-\lambda-1\bigr)\le W\bigl(\tfrac c2\bigr).
+\]
+Since $W$ is concave and positive, $W(\frac c2\pm s)>(1-\frac{2s}c)\,W(\frac c2)$ for $0<s\le\frac c2$. This gives $\lambda-\frac{2(\lambda^2-1)}c<1$, that is, $c<2\lambda+2$, a contradiction.
+
+\subsection{Below the threshold}
+
+We show that $T$ is a contraction if distances are measured by $\int ds/W(s)$.
+
+\begin{proposition}[Contraction in a changed distance]\label{prop:contraction}
+Let $c<c_n$. There are $h>0$, a number $\theta<1$ and an increasing, continuously differentiable function $\varphi$ from $\R$ onto $\R$ such that for $I=[-h,c+h]$ the map $T$ sends $I^Z$ into itself, and
+\[
+  \max_i\bigl|\varphi(T(x)(i))-\varphi(T(x')(i))\bigr|\le\theta\max_i\bigl|\varphi(x(i))-\varphi(x'(i))\bigr|\qquad\text{for all }x,x'\in I^Z .
+\]
+\end{proposition}
+
+\begin{proof}
+Choose $h>0$ with $c+4h<c_n$, an admissible function $W_0$ on $[0,c+4h]$, and put $W(y)=W_0(y+2h)$ for $y\in I$. Shifting all entries of $y$ shifts $m(y)$ and does not change the derivatives. So \eqref{eq:adm} holds for $W$ and all $y\in I^n$.
+As $I+2h$ lies in the interior of $[0,c+4h]$, the concave function $W$ is continuous on $I$. Let $w_0>0$ and $w_1$ be its minimum and maximum. Let $\varphi(y)=\int_0^yds/W(s)$ on $I$, and continue $\varphi$ outside of $I$ by its tangents at the two ends.
+
+\emph{Step 1: small perturbations.} Let $x\in I^Z$ and fix a pair $(s,a)$. By \eqref{eq:T},
+\[
+  T(x)(s,a)=(1-\gamma)z+\gamma\bar y,\qquad z=\frac{\beta r(s,a)}{1-\gamma}\in[0,c],\qquad\bar y=\sum_{s'}P(s'|s,a)\,m(x(s',\cdot))\in I .
+\]
+So $T(x)\in I^Z$. Let $v$ be a perturbation with $\abs{v(i)}\le W(x(i))$ for all $i$. By \eqref{eq:adm} and concavity,
+\begin{align*}
+  \bigl|\bigl(T'(x)v\bigr)(s,a)\bigr|&\le\gamma\sum_{s'}P(s'|s,a)\sum_b\bigl|\partial_bm(x(s',\cdot))\bigr|\,W(x(s',b))\\
+  &\le\gamma\sum_{s'}P(s'|s,a)\,W\bigl(m(x(s',\cdot))\bigr)\le\gamma W(\bar y),
+\end{align*}
+and also $W(T(x)(s,a))\ge(1-\gamma)W(z)+\gamma W(\bar y)\ge(1-\gamma)w_0+\gamma W(\bar y)$. Together,
+\begin{equation}\label{eq:infinitesimal}
+  \bigl|\bigl(T'(x)v\bigr)(i)\bigr|\le\theta\,W(T(x)(i))\quad\text{for all }i\in Z,\qquad\theta=\frac{\gamma w_1}{(1-\gamma)w_0+\gamma w_1}<1 .
+\end{equation}
+
+\emph{Step 2: large perturbations.} Given $x,x'\in I^Z$, let $\Delta$ be the maximum on the right side of the claim. Move from $x$ to $x'$ along the path $x_\tau$, $0\le\tau\le1$, on which every $\varphi(x_\tau(i))$ is linear in $\tau$. It stays in $I^Z$, and $\abs{\frac{d}{d\tau}x_\tau(i)}\le\Delta\,W(x_\tau(i))$ because $\varphi'=1/W$. By \eqref{eq:infinitesimal},
+\[
+  \Bigl|\frac{d}{d\tau}\varphi\bigl(T(x_\tau)(i)\bigr)\Bigr|=\frac{\abs{\frac{d}{d\tau}T(x_\tau)(i)}}{W(T(x_\tau)(i))}\le\theta\Delta .
+\]
+Integrate over $\tau$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:temperature}(a)]
+Let $U_i(z)$ be the distance of $z$ to $[0,c]$ and $U(x)=\max_iU_i(x(i))$. Every entry of $T(x)$ is $(1-\gamma)z+\gamma\bar y$ with $z\in[0,c]$ and an average $\bar y$ of entries of $x$. So $U(T(x))\le\gamma U(x)$ for every table $x$.
+In particular $U=0$ at every fixed point. All fixed points lie in $[0,c]^Z\subset I^Z$, and by \cref{prop:contraction} there is only one. Call it $x^*$.
+
+Now consider a path for which \eqref{eq:steps} and \cref{lem:noise} hold. First apply \cref{lem:limit} with $V_i=U_i$ and $\omega(t)=\gamma t$. We get $U(p_k)\to0$, so $p_k\in I^Z$ for all large $k$.
+Then apply it with $V_i(z)=\abs{\varphi(z)-\varphi(x^*(i))}$ and $\omega(t)=\theta t$, which is allowed by \cref{prop:contraction}. We get $p_k\to x^*$, and so $x_k\to x^*$.
+\end{proof}
+
+\subsection{Above the threshold}\label{sec:converse}
+
+We prove \cref{thm:temperature}(b). Fix $c>c_n$. There is no admissible function on $[0,c]$. We try to construct one by an iteration, see that it must blow up, and read off a problem from the blow-up. All problems below have $R=1$ and $\beta=(1-\gamma)c$.
+On the states a fixed point is a vector $u=\Phi(u)$ with
+\begin{equation}\label{eq:Phi}
+  \Phi(u)(s)=m\bigl(x(s,\cdot)\bigr),\qquad x(s,a)=(1-\gamma)c\,r(s,a)+\gamma\sum_{s'}P(s'|s,a)\,u(s') .
+\end{equation}
+
+\input{tree}
+
+\begin{proof}[Proof of \cref{thm:temperature}(b)]
+\emph{Step 1: an iteration that blows up.} For a function $g\ge0$ on $[0,c]$ let $\hat g$ be its least concave majorant. Let $g_0(z)=\min(z,c-z)$ and
+\begin{equation}\label{eq:blowup}
+  g_{j+1}(z)=\sup\Bigl\{\sum_i\abs{\partial_im(y)}\,\hat g_j(y_i):\ y\in[0,c]^n,\ m(y)=z\Bigr\}.
+\end{equation}
+With $y=(z,\dots,z)$ we see that $g_{j+1}\ge\hat g_j\ge g_j$. Every $g_j$ is bounded by a multiple of $g_0$. To see this, let $g_j\le Cg_0$. Then $\hat g_j\le Cg_0$, since $g_0$ is concave.
+If $m(y)=z$, then $z\ge p_i(y)y_i\ge\frac{e^{-c}}ny_i$, and in the same way $c-z\ge\frac{e^{-c}}n(c-y_i)$. So $g_0(y_i)\le ne^cg_0(z)$, and $g_{j+1}\le\lambda_nCne^cg_0$ by \cref{lem:sensitivity}. In particular all $g_j$ are finite and vanish at $0$ and $c$.
+
+We claim that $\sup_jg_j(z_0)=\infty$ for some $z_0\in(0,c)$. Otherwise $W=\lim g_j$ is finite. It is also the limit of the $\hat g_j$, so it is concave, and it is at least $g_0>0$ inside $(0,c)$. Letting $j\to\infty$ in \eqref{eq:blowup} we obtain \eqref{eq:adm} for $W$.
+Choose $c'\in(c_n,c)$. Then $W(\cdot+\frac{c-c'}2)$ is positive, concave and admissible on $[0,c']$. This contradicts $c'>c_n$.
+Fix this $z_0$ and an integer $K\ge1$ with $g_K(z_0)>c$.
+
+\emph{Step 2: a finite tree} (\cref{fig:tree}). The value $\hat g(y)$ is the supremum of $\sum_l\mu_lg(z_l)$ over all finite lotteries with outcomes $z_l$, probabilities $\mu_l$ and mean $\sum_l\mu_lz_l=y$. If we insert this into \eqref{eq:blowup} $K$ times, $g_K(z_0)$ becomes a supremum over finite trees of depth $K$ of the following kind.
+Every node above the last level has a label $z\in(0,c)$ and a vector $y\in[0,c]^n$ with $m(y)=z$. For every action $i$ it has a lottery with mean $y_i$. The outcomes in $(0,c)$ are the labels of its children, and outcomes $0$ and $c$ have no children. The root has the label $z_0$. The nodes on level $K$ are the leaves.
+The quantity to be maximized is
+\[
+  \sum_{\text{leaves}}g_0(\text{label})\cdot\prod_{\text{path}}\abs{\partial_im(y)}\,\mu_l ,
+\]
+with one factor for each step on the path from the root to the leaf. So there is a finite tree for which this sum exceeds $c$.
+
+\emph{Step 3: close the tree to a loop.} We send every leaf back to the root. Replace a leaf with label $z$ by a lottery with the same mean $z$. If $z\le z_0$, its outcomes are $z_0$ and $0$, and otherwise $z_0$ and $c$. The probability of $z_0$ is $z/z_0$ or $(c-z)/(c-z_0)$, and in both cases it is at least $g_0(z)/c$.
+Let $\Lambda$ be the sum of the products $\prod\abs{\partial_im(y)}\,\mu_l$ over all paths that lead from the root back to $z_0$. By Step~2, $\Lambda>1$.
+
+\emph{Step 4: the problem.} The states are the nodes above level $K$ and two states $\top$ and $\bot$ that are never left and pay $1$ and $0$. In a node with vector $y$, action $i$ pays $y_i/c\in[0,1]$ and leads to the outcomes of its lottery. The outcomes $0$ and $c$ mean $\bot$ and $\top$, and the outcome $z_0$ in Step~3 means the root.
+Let $u^*$ be the vector of the labels, with $u^*(\bot)=0$ and $u^*(\top)=c$. The labels are chosen such that $u^*$ is a fixed point for \emph{every} discount: in \eqref{eq:Phi}, action $i$ has the value $(1-\gamma)c\cdot\frac{y_i}c+\gamma y_i=y_i$, and $m(y)$ is the label.
+
+\emph{Step 5: two determinants.} Let $J=\Phi'(u^*)$, with entries $\gamma\sum_i\partial_im(y)P(s'|s,i)$ in the row of a node $s$ with vector $y$. Let $M$ be the same matrix with $\abs{\partial_im(y)}$ in place of $\partial_im(y)$. Let $\Lambda_\pm$ be the same sum as $\Lambda$, but with the signed factors $\partial_im(y)$. Then
+\begin{equation}\label{eq:dets}
+  \det(I-J)=(1-\gamma)^2\bigl(1-\gamma^K\Lambda_\pm\bigr),\qquad\qquad\det(I-M)=(1-\gamma)^2\bigl(1-\gamma^K\Lambda\bigr).
+\end{equation}
+Indeed, $\top$ and $\bot$ give the factors $1-\gamma$. Every other transition leads from a node to one of its children, or from level $K-1$ to the root. So every cycle of transitions among the nodes passes through the root exactly once and has length $K$.
+In the expansion of the determinant over permutations only the identity and these single cycles remain, and each cycle enters with a minus sign. The sum of their weights is $\gamma^K\Lambda_\pm$ for $J$ and $\gamma^K\Lambda$ for $M$.
+
+\emph{Step 6: a negative determinant.} We need a problem with $\det(I-\Phi'(u^*))<0$. Let $\gamma<1$ be so large that $\gamma^K\Lambda>1$. If $\Lambda_\pm>1$, let also $\gamma^K\Lambda_\pm>1$. Then the problem of Step~4 will do.
+
+Now let $\Lambda_\pm\le1$, so that $\gamma^K\Lambda_\pm<1$. In this case negative derivatives weaken the loop. We turn them around by doubling the problem. Every state $s$ gets two copies $(s,+)$ and $(s,-)$ with the same rewards. Action $i$ in a copy of $s$ leads to the same states as before.
+The sign of the copy stays the same if $\partial_im(y)\ge0$, and it changes if $\partial_im(y)<0$. The labels are again a fixed point.
+In words, perturb the two copies in opposite directions. The bad actions of a raised state then lead to lowered copies and are taken less often. This raises the average even more.
+
+To compute the determinant, note that the matrix $J_2=\Phi'(u^*)$ of the doubled problem commutes with the exchange of the copies.
+On vectors that are equal on both copies it acts like $J$. On vectors with opposite values on the copies, every negative derivative meets a change of sign, and it acts like $M$. So by \eqref{eq:dets}
+\[
+  \det(I-J_2)=\det(I-J)\det(I-M)=(1-\gamma)^4\bigl(1-\gamma^K\Lambda_\pm\bigr)\bigl(1-\gamma^K\Lambda\bigr)<0 .
+\]
+
+\emph{Step 7: positive transition probabilities.} Mix every transition law of the chosen problem with the uniform distribution on its states, with a small weight $\varepsilon$ for the latter. Since $\det(I-\Phi'(u^*))\ne0$, the fixed point moves continuously, and for small $\varepsilon$ the determinant at the new fixed point $u_\varepsilon$ is still negative. Now every state can be reached from every other one.
+
+\emph{Step 8: a second fixed point.} Let $O$ be the open cube $(-1,c+1)^S$, where $S$ is the set of states. By \eqref{eq:Phi}, $\Phi$ maps the closure of $O$ into $O$. So the Brouwer degree of $I-\Phi$ on $O$ at $0$ is $1$, by the homotopy to a constant map.
+If $u_\varepsilon$ were the only zero of $I-\Phi$ in $O$, the degree would be the sign of $\det(I-\Phi'(u_\varepsilon))$, which is $-1$. So there is a second fixed point.
+\end{proof}

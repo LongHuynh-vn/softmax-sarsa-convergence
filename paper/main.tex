@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\input{preamble}
+\hypersetup{pdftitle={When does SARSA with a softmax policy converge?},pdfauthor={Bao Long Huynh}}
+
+\title{When does SARSA\\ with a softmax policy converge?}
+\author{Bao Long Huynh}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+SARSA learns action values while it acts by a policy that is computed from these values. We study tabular SARSA with a softmax policy of fixed temperature and find the exact discount up to which it always converges.
+For $n$ actions per state, let $\gamma_n$ be the solution of $(n-1)(1+\gamma)/(1-\gamma)=e^{2/\gamma}$. For two actions, $\gamma_2=0.8335\ldots$
+If the discount is at most $\gamma_n$, SARSA with the usual decreasing step sizes converges almost surely in every finite communicating Markov decision process with bounded rewards, at every temperature, and the limit does not depend on the start.
+For every larger discount there are a process and a temperature for which SARSA with a standard choice of these step sizes almost surely never converges, from any start. This proves a conjecture of Szepesv\'ari (1998). The process is a ring with an odd number of states. It has only one self-consistent table, and this table is unstable.
+The cause is that the softmax average can react to a change with the wrong sign.
+A second threshold concerns the temperature. Let the expected rewards lie in an interval of length $R$, and let $\beta$ be the inverse temperature. If $\beta R/(1-\gamma)$ is below a constant $c_n$, SARSA converges to a single limit. Above $c_n$, some processes with discount close to one have several self-consistent tables. We prove $3.49\le c_2\le3.50$ with the help of a computer.
+\end{abstract}
+
+\input{intro}
+\input{setting}
+\input{uniqueness}
+\input{convergence}
+\input{noconvergence}
+\input{temperature}
+\input{twoactions}
+\input{open}
+
+\section*{Acknowledgments}
+This work was developed with extensive assistance from Claude (Anthropic) in exploring proofs, finding examples, searching the literature, writing the verification programs, and drafting and editing the manuscript. The author is responsible for all statements and proofs. This work has not been peer reviewed. External reviews, corrections, and comments are very welcome.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

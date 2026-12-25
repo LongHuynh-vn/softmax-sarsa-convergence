@@ -1,0 +1,38 @@
+\begin{figure}[ht]
+\begin{minipage}[c]{0.55\textwidth}
+\begin{tikzpicture}[x=1.22cm,y=0.92cm,font=\small,>=stealth,
+  state/.style={circle,draw,inner sep=0pt,minimum size=6.4mm},
+  leaf/.style={circle,draw,densely dotted,inner sep=0pt,minimum size=6.4mm},
+  act/.style={circle,fill,inner sep=0pt,minimum size=1.4mm},
+  end/.style={inner sep=1.5pt},
+  bad/.style={densely dashed},loop/.style={line width=1.1pt}]
+\node[state] (r) at (0,0) {$z_0$};
+\node[act,label={[yshift=-1pt]above:$y_1$}] (r1) at (1.2,1) {};
+\node[act,label={[yshift=1pt]below:$y_2$}] (r2) at (1.2,-1) {};
+\node[state] (u) at (2.7,1.35) {$z_1$};
+\node[end] (t) at (2.3,0.45) {$\top$};
+\node[state] (v) at (2.7,-1.35) {$z_2$};
+\node[end] (b) at (2.3,-0.45) {$\bot$};
+\draw[loop] (r)--(r1);\draw[bad] (r)--(r2);
+\draw[->,loop] (r1)--(u);\draw[->] (r1)--(t);
+\draw[->] (r2)--(v);\draw[->] (r2)--(b);
+\foreach \n/\s in {u/1,v/-1}{
+  \node[act] (\n1) at (3.9,{\s*1.35+0.5}) {};
+  \node[act] (\n2) at (3.9,{\s*1.35-0.5}) {};
+  \node[leaf] (\n3) at (5.1,{\s*1.35+0.5}) {};
+  \node[leaf] (\n4) at (5.1,{\s*1.35-0.5}) {};
+  \draw[->] (\n2)--(\n4);}
+\draw[loop] (u)--(u1);\draw[->,loop] (u1)--(u3);\draw[bad] (u)--(u2);
+\draw (v)--(v1);\draw[->] (v1)--(v3);\draw[bad] (v)--(v2);
+\node at (u3) {$z$};
+\draw[->,loop] (u3) .. controls (4.6,3) and (0,3.6) .. (r);
+\node[anchor=south] at (2.7,2.72) {probability $z/z_0$};
+\node[end] (b2) at (6.2,1.85) {$\bot$};
+\draw[->] (u3)--(b2);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\textwidth}
+\caption{A tree with $K=2$ and $n=2$. Circles are states with their labels, dots are actions, and arrows show the lottery of an action. Dashed lines are actions with $\partial_im(y)<0$. The dotted circles are the leaves. In Step~3 their lotteries lead back to the root or to $\bot$ or $\top$, as shown for one leaf with $z\le z_0$. The thick loop contributes the product of its factors $\abs{\partial_im(y)}$ and its probabilities to $\Lambda$.}
+\label{fig:tree}
+\end{minipage}
+\end{figure}

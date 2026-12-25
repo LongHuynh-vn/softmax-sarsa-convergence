@@ -1,0 +1,13 @@
+\section{Open questions}\label{sec:open}
+
+\begin{enumerate}[nosep]
+\item Does \cref{thm:discount}(b) hold for every step rule in \cref{sec:setting}?
+\item Does SARSA on the ring of three states approach a cycle, as \cref{fig:rings} suggests?
+\item What happens at $\beta R/(1-\gamma)=c_n$? What is the exact threshold for a fixed $\gamma>\gamma_n$?
+\item What is $c_n$ for $n\ge3$? Is there a closed form for $c_2$?
+\item How fast does SARSA converge below the thresholds? \Cref{thm:discount,thm:temperature} give no rate.
+\end{enumerate}
+
+\paragraph{Verification.} Most of the paper is proved by hand. The program \texttt{verify.py} proves the decimals of $\gamma_n$ in \cref{sec:intro}, the claims about the rings of \cref{ex:rings}, and the bounds for $c_2$. \Cref{thm:discount} itself does not need it.
+The program uses only the standard library of Python, with fractions and outward rounded intervals of integers. Each part must also refuse false claims close to the true ones. This catches wrong constants, but not every error.
+The lower bound for $c_2$ is therefore proved a second time by \texttt{second\_check.py}, which was written separately. It reads the same function $W$ but bounds the boxes differently. The program \texttt{figure.py} gives \cref{fig:rings} and the period in \cref{sec:ring-proof}.

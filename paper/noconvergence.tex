@@ -1,0 +1,187 @@
+\section{No convergence above the threshold}\label{sec:ring}
+
+We prove \cref{thm:discount}(b). The problem is the ring of \cref{ex:rings}, with an odd number of states and $n$ actions. We show that it has only one fixed point, that this point is unstable, and that SARSA almost surely avoids it.
+
+\subsection{Only one fixed point}\label{sec:ring-unique}
+
+\paragraph{The ring.} The states are the integers modulo $N$. Fix $\gamma_0$ with $\gamma_n<\gamma_0\le\gamma$. The first action pays $1$ and tries to stay. The other $n-1$ actions pay $0$ and try to move from $i$ to $i+1$. The attempt succeeds with probability $\gamma_0/\gamma$. Otherwise the next state is uniformly distributed on the ring.
+In \cref{ex:rings} we had $\gamma_0=\gamma$. The uniform part only lowers the discount from $\gamma$ to $\gamma_0$.
+
+Let $x$ be a fixed point, let $v_i=m(x(i,\cdot))$ be the scaled state values and $\bar v$ their mean. The actions $a\ge2$ of a state all have the same value, and
+\begin{equation}\label{eq:ring-x}
+  x(i,1)=\beta+\gamma_0v_i+(\gamma-\gamma_0)\bar v,\qquad\qquad x(i,a)=\gamma_0v_{i+1}+(\gamma-\gamma_0)\bar v .
+\end{equation}
+Let $t_i=x(i,1)-x(i,2)$ be the advantage of staying. If the first of $n$ entries is larger by $t$ than the others, which are equal, then their softmax average lies below the first entry by
+\[
+  D(t)=\frac{(n-1)\,t}{e^t+n-1}.
+\]
+So $v_i=x(i,1)-D(t_i)$, and \eqref{eq:ring-x} gives $(1-\gamma_0)v_i=\beta-D(t_i)+(\gamma-\gamma_0)\bar v$. We insert this into $t_i=\beta+\gamma_0(v_i-v_{i+1})$, where $\bar v$ cancels:
+\begin{equation}\label{eq:ring}
+  t_i+\Gamma D(t_i)=\beta+\Gamma D(t_{i+1})\quad\text{for all }i,\qquad\qquad\Gamma=\frac{\gamma_0}{1-\gamma_0}.
+\end{equation}
+Conversely, the $t_i$ determine $\bar v$, all $v_i$ and $x$. So fixed points correspond to solutions of \eqref{eq:ring}. The solution $t_i=\beta$ for all $i$ gives the \emph{symmetric} fixed point $x^*$, in which all states look the same.
+
+\paragraph{The function $D$.} It increases up to some $t_*>0$ and decreases afterwards. The derivative of $m$ in the first entry is $1-D'(t)$, and the others are equal and sum to $D'(t)$. So by \cref{lem:sensitivity}
+\begin{equation}\label{eq:mu}
+  -D'(t)\le\mu:=\frac{\lambda_n-1}2,\qquad\text{with equality at }t=2\lambda_n .
+\end{equation}
+
+\begin{lemma}[One fixed point]\label{lem:ring-unique}
+Let $N$ be odd and $\beta=2\lambda_n$. If $\gamma_0>\gamma_n$ is close enough to $\gamma_n$, then $x^*$ is the only fixed point. The ring of three states in \cref{ex:rings} also has only one fixed point.
+\end{lemma}
+
+\begin{proof}
+Let $\rho=\Gamma\mu$. For $\gamma_0=\gamma_n=1/\lambda_n$ we have $\Gamma=1/(\lambda_n-1)$ and $\rho=\frac12$. So $\rho<0.6$ if $\gamma_0$ is close to $\gamma_n$. Then $\rho^2<1-\rho$, and $t+\Gamma D(t)$ is increasing in $t$. By \eqref{eq:mu} we have $\beta>t_*$.
+Let $(t_i)$ be a solution of \eqref{eq:ring}, let $t_{\min}$ be the smallest and $t_{\max}$ the largest $t_i$.
+
+\emph{Step 1: if $t_{\min}<\beta$, then $D(t_{\min})>D(\beta)$.} Suppose that $t_{\min}<\beta$ and $D(t_{\min})\le D(\beta)$. Take $i$ with $t_i=t_{\min}$. By \eqref{eq:ring}, $\beta-t_{\min}=\Gamma\bigl(D(t_{\min})-D(t_{i+1})\bigr)$, so $D(t_{i+1})<D(t_{\min})$.
+Since $D$ first increases and then decreases, its minimum on $[t_{\min},t_{\max}]$ is at one of the two ends. So $D(t_{\max})\le D(t_{i+1})<D(t_{\min})\le D(\beta)$. It follows that $t_{\max}>\beta$, since otherwise $t_{\max}\in[t_{\min},\beta]$, where $D$ is at least $D(t_{\min})$. Hence
+\[
+  \beta-t_{\min}\le\Gamma\bigl(D(t_{\min})-D(t_{\max})\bigr)\le\Gamma\bigl(D(\beta)-D(t_{\max})\bigr)\le\rho\,(t_{\max}-\beta).
+\]
+In the same way, \eqref{eq:ring} at the largest $t_i$ gives
+\[
+  t_{\max}-\beta\le\Gamma\bigl(D(t_*)-D(t_{\max})\bigr)\le\rho\,(\beta-t_*)+\rho\,(t_{\max}-\beta).
+\]
+Together, $\beta-t_{\min}\le\frac{\rho^2}{1-\rho}(\beta-t_*)<\beta-t_*$. So $t_*<t_{\min}<\beta$. But $D$ decreases there, so $D(t_{\min})>D(\beta)$, a contradiction.
+
+\emph{Step 2: neighbours alternate.} By \eqref{eq:ring} and since $t+\Gamma D(t)$ is increasing, $t_i-\beta$ has the sign of $D(t_{i+1})-D(\beta)$. If $t_{i+1}>\beta$, this sign is negative.
+If $t_{i+1}<\beta$, it is positive: by Step~1 and the shape of $D$, all $t\in[t_{\min},\beta)$ satisfy $D(t)>D(\beta)$. If one $t_i$ is equal to $\beta$, then all of them are.
+So in every other solution the $t_i$ are alternately larger and smaller than $\beta$ around the ring. This is impossible for odd $N$.
+
+\emph{The example.} Here $\gamma_0=0.9$, $\beta=2.4$ and $\rho\approx0.9$, so $t+\Gamma D(t)$ is still increasing, but Step~1 needs another argument. By \eqref{eq:ring}, $t_{\max}+\Gamma D(t_{\max})\le\beta+\Gamma D(t_*)$, and this gives $t_{\max}<4.5$.
+If $t_{\min}<\beta$, then as above $D(t_{\max})\le D(t_{i+1})<D(t_{\min})$. So $t_{\max}>t_*$, and $t_{\min}+\Gamma D(t_{\min})\ge\beta+\Gamma D(t_{\max})\ge\beta+\Gamma D(4.5)$. This gives $t_{\min}>0.7$. Since $D(0.7)>D(\beta)$, the claim of Step~1 follows, and Step~2 does not change. The program \texttt{verify.py} (\cref{sec:open}) checks these numbers.
+\end{proof}
+
+\subsection{It is unstable}\label{sec:ring-unstable}
+
+The entries of a table are not updated equally often. So we allow different speeds $w_1$ and $w_2$ for the first action and for the others.
+
+\begin{lemma}[Instability]\label{lem:unstable}
+Let $\beta=2\lambda_n$, and let $\Omega$ be the diagonal matrix with entry $w_1>0$ at the pairs $(i,1)$ and $w_2>0$ at all other pairs. For every $\bar w\ge1$, if $N$ is odd and large enough, then for all ratios $w_1/w_2\in[1,\bar w]$ the matrix $\Omega(T'(x^*)-I)$ has an eigenvalue $s$ with positive real part.
+Every such $s$ has a left eigenvector in which no entry is zero.
+\end{lemma}
+
+\begin{proof}
+At $x^*$ the gradient of $m$ is the same in every state: $d_1=1+\mu$ and $d_a=-\mu/(n-1)$ for $a\ge2$, by \eqref{eq:mu}.
+
+\emph{Step 1: waves around the ring.} Let $\zeta^N=1$ and $\zeta\ne1$. We perturb $x^*(i,1)$ by $\zeta^i\xi_1$ and $x^*(i,a)$ by $\zeta^i\xi_2$ for all $a\ge2$. Then $v_i$ changes by $\zeta^i\bigl((1+\mu)\xi_1-\mu\xi_2\bigr)$ and $\bar v$ does not change.
+So by \eqref{eq:ring-x}, $\Omega(T'(x^*)-I)$ acts on $(\xi_1,\xi_2)$ as the matrix
+\begin{equation}\label{eq:wave}
+  \begin{pmatrix}w_1\bigl(\gamma_0(1+\mu)-1\bigr)&-w_1\gamma_0\mu\\[2pt] w_2\gamma_0(1+\mu)\zeta&-w_2(\gamma_0\mu\zeta+1)\end{pmatrix}.
+\end{equation}
+For $\zeta=-1$, neighbours are perturbed in opposite directions. Then the matrix is real and has the determinant $w_1w_2\bigl(1-\gamma_0(1+2\mu)\bigr)=w_1w_2(1-\gamma_0\lambda_n)<0$. So it has a positive eigenvalue.
+For odd $N$ we cannot take $\zeta=-1$, but we can take $\zeta=-e^{\pi\sqrt{-1}/N}$, which tends to $-1$. We may assume $w_2=1$. The eigenvalues depend continuously on $\zeta$ and $w_1$, and $[1,\bar w]$ is compact. So for large $N$ one of them has positive real part, for all $w_1\in[1,\bar w]$.
+
+\emph{Step 2: the left eigenvector.} The matrix commutes with the rotation of the ring. So $s$ has a left eigenvector $l\ne0$ with $l(i+1,a)=\zeta l(i,a)$ for some $\zeta$ with $\zeta^N=1$.
+Each row of $T'(x^*)$ is a combination of the gradients in the next states. So $(l\,\Omega T'(x^*))(i,a)=\sigma_id_a$ with numbers $\sigma_i$ that satisfy $\sigma_{i+1}=\zeta\sigma_i$. The equation $l\,\Omega(T'(x^*)-I)=sl$ becomes
+\[
+  l(i,a)=\frac{\sigma_i\,d_a}{s+w_a},\qquad w_a=w_2\text{ for }a\ge2 .
+\]
+The denominator is not zero because $\operatorname{Re}s>0$. As $l\ne0$, no $\sigma_i$ is zero, and no $d_a$ is.
+\end{proof}
+
+\subsection{Unstable points are avoided}\label{sec:avoid}
+
+The idea of the next lemma is this. Measure the squared distance $X$ from an unstable point, but only in the unstable directions. On average $X$ grows, because the point repels. It cannot stay at zero, because the noise pushes it away.
+At time $K$ the noise that is still to come can lift $X$ to a multiple of the step size $\eta_K$. From there on the growth is stronger than the noise, and with a fixed probability $X$ never comes back.
+
+\begin{lemma}[Unstable points are avoided]\label{lem:avoid}
+Let $F$ be a smooth vector field near $y^*\in\R^d$ with $F(y^*)=0$. Suppose that $DF(y^*)$ has eigenvalues with positive real part, and let $\Pi$ be the spectral projection onto their directions.
+Let $\eta_k=h/(k+k_0)^\delta$ with $h,k_0>0$ and $\frac12<\delta\le1$. Let $Y_k$ be a random sequence that is known given $\mathcal F_k$. Suppose that, whenever $k$ is large and $Y_k$ is in a certain neighbourhood $U$ of $y^*$,
+\begin{equation}\label{eq:scheme}
+  Y_{k+1}=Y_k+\eta_k\bigl(F(Y_k)+e_{k+1}\bigr)+O(\eta_k^2),\quad \E[e_{k+1}|\mathcal F_k]=0,\quad \E\bigl[\abs{\Pi e_{k+1}}^2\bigm|\mathcal F_k\bigr]\ge b_0>0,
+\end{equation}
+with bounded $e_{k+1}$. Then $\Pr(Y_k\to y^*)=0$.
+\end{lemma}
+
+This is a special case of a theorem of \citet[Theorem~2.2.4]{RaimondTarres23}, who also give the history of such results. For bounded noise there is a short proof.
+
+\begin{proof}
+$C$ denotes constants that do not depend on $k$, $K$ and $L$ and may change from line to line. We make $U$ smaller where necessary, so that the functions below are also defined a little outside of $U$.
+
+\emph{Step 1: a function that sees only the unstable directions.} Let $y_u=\Pi(y-y^*)$ and $y_s=y-y^*-y_u$. By the center-stable manifold theorem there is a function $g$ with $g(0)=0$, $Dg(0)=0$ and Lipschitz derivative such that the solutions of $\dot y=F(y)$ that start on the set $y_u=g(y_s)$ stay on it as long as they are in $U$ \cite[Section~3.3]{RaimondTarres23}.
+Put $H(y)=y_u-g(y_s)$. Then $DH(y)F(y)=0$ whenever $H(y)=0$. We use $(H,y_s)$ as coordinates and integrate the derivative of $DH\,F$ in the direction of $H$ from $(0,y_s)$ to $(H,y_s)$. In this direction $Dg(y_s)$ is constant, so no second derivative of $g$ appears, and we get
+\[
+  DH(y)F(y)=B(y)H(y)
+\]
+with a continuous matrix $B(y)$, and $B(y^*)$ is $DF(y^*)$ restricted to the unstable directions. So there are an inner product and a number $b>0$ with $\ip{v}{B(y)v}\ge b\abs v^2$ for all $v$ and all $y\in U$. We use the norm of this inner product.
+
+\emph{Step 2: drift.} Let $X_k=\abs{H(Y_k)}^2$. While $Y_k\in U$, \eqref{eq:scheme} gives $H(Y_{k+1})=H+\eta_k(BH+DH\,e_{k+1})+O(\eta_k^2)$. We take the square. Since $DH(y^*)=\Pi$, there is a $b_1>0$ with
+\begin{equation}\label{eq:drift}
+  \E[X_{k+1}|\mathcal F_k]\ge(1+b\eta_k)X_k+b_1\eta_k^2,\qquad\qquad\abs{X_{k+1}-X_k}\le C\bigl(\eta_k\sqrt{X_k}+\eta_k^2\bigr)
+\end{equation}
+for large $k$. Here we lost a part $b\eta_kX_k$ of the drift to absorb the error $C\eta_k^2\sqrt{X_k}\le b\eta_kX_k+C\eta_k^3$.
+
+\emph{Step 3: the noise lifts $X$.} Fix $L>0$, and let $K$ be large with $Y_K\in U$. Let $\tau$ be the first time $k\ge K$ with $X_k\ge L\eta_K$ or $Y_k\notin U$. We claim that
+\begin{equation}\label{eq:lift}
+  \Pr(\tau<\infty\mid\mathcal F_K)\ge b_2
+\end{equation}
+with some $b_2>0$ that depends on $L$ but not on $K$. We may assume $X_K<L\eta_K$. Let $\Lambda_k=\prod_{K\le j<k}(1+b\eta_j)$, which tends to infinity. By \eqref{eq:drift}, up to time $\tau$ the drift of $X_k/\Lambda_k$ is at least $b_1\eta_k^2/\Lambda_{k+1}$. Also $X_k\le2L\eta_K$ up to and including time $\tau$, by the second part of \eqref{eq:drift}. We take expectations and let the time go to infinity:
+\[
+  2L\eta_K\Pr(\tau<\infty|\mathcal F_K)\ge\Pr(\tau=\infty|\mathcal F_K)\sum_{k\ge K}\frac{b_1\eta_k^2}{\Lambda_{k+1}} .
+\]
+For $K\le k\le K+h/\eta_K$ we have $\eta_k\ge\frac12\eta_K$, and $\Lambda_{k+1}$ is bounded. These are at least $h/\eta_K$ terms, so the sum is at least a constant times $\eta_K$. This proves \eqref{eq:lift}.
+
+\emph{Step 4: $X$ stays up.} Suppose that $Y_\tau\in U$, so $X_\tau\ge L\eta_K$. We follow $1/X_k$ as long as $Y_k\in U$ and $X_k\ge\frac L4\eta_K$. By \eqref{eq:drift} the relative change $r=(X_{k+1}-X_k)/X_k$ is small for large $K$, and $\E[r|\mathcal F_k]\ge b\eta_k$ and $\E[r^2|\mathcal F_k]\le C\eta_k^2/X_k\le C\eta_k/L$. Since $\frac1{1+r}\le1-r+2r^2$ for $r\ge-\frac12$,
+\[
+  \E\Bigl[\frac1{X_{k+1}}\Bigm|\mathcal F_k\Bigr]\le\frac1{X_k}\Bigl(1-b\eta_k+\frac{C\eta_k}L\Bigr)\le\frac1{X_k}\qquad\text{if }L\ge C/b .
+\]
+We fix such an $L$. Then $1/X_k$ is a supermartingale that starts at most at $1/(L\eta_K)$. So it exceeds $4/(L\eta_K)$ with probability at most $\frac14$. With conditional probability at least $\frac34$, therefore, either $Y_k$ leaves $U$ or $X_k\ge\frac L4\eta_K$ for all $k\ge\tau$. In both cases $Y_k$ does not converge to $y^*$ inside $U$.
+
+\emph{Step 5: conclusion.} Let $E_K$ be the event that $Y_k\to y^*$ and $Y_k\in U$ for all $k\ge K$. We have shown $\Pr(E_K|\mathcal F_K)\le1-\frac34b_2$ for all large $K$. For $K'\ge K$ we have $E_K\subset E_{K'}$, so also $\Pr(E_K|\mathcal F_{K'})\le1-\frac34b_2$.
+As $K'\to\infty$, the left side tends almost surely to $1$ on $E_K$ \cite[Theorem~4.6.9]{Durrett19}. So $\Pr(E_K)=0$ for all large $K$. If $Y_k\to y^*$, one of the events $E_K$ occurs.
+\end{proof}
+
+\subsection{Proof of the theorem}\label{sec:ring-proof}
+
+\begin{proof}[Proof of \cref{thm:discount}(b)]
+Let $\gamma>\gamma_n$ and $\beta=2\lambda_n$. Choose $\gamma_0\in(\gamma_n,\gamma)$ as in \cref{lem:ring-unique}. Then all transition probabilities of the ring are positive. At $x^*$ the first action is $e^\beta$ times as likely as each other action. Let $p$ be its probability. Choose an odd $N$ that is large enough in \cref{lem:unstable} for $\bar w=e^\beta$.
+
+\emph{Step 1: $x^*$ is the only possible limit.} Suppose that $x_k\to x$ on a path on which \eqref{eq:steps} and \cref{lem:noise} hold. Then $p_k\to x$ and the targets in \eqref{eq:perturbed} tend to $T(x)$. By \cref{lem:limit}, applied with the constant map $G\equiv T(x)$, we get $p_k\to T(x)$. So $x=T(x)$ and $x=x^*$.
+It remains to show that $\Pr(x_k\to x^*)=0$.
+
+\emph{Step 2: steps $\alpha_k=h/(k+k_0)^\delta$.} Let $e_z$ be the table with entry $1$ at $z$ and $0$ elsewhere. With the noise $\xi_k$ from the proof of \cref{lem:noise}, SARSA reads
+\[
+  x_{k+1}=x_k+\alpha_k\bigl(J(x_k,z_k)+\xi_ke_{z_k}\bigr),\qquad J(x,z)=\bigl(T(x)(z)-x(z)\bigr)e_z .
+\]
+The pairs $z_k$ form a Markov chain whose transition matrix $P_x$ depends on the current table $x=x_k$. It is irreducible. Let $\bar\nu_x$ be its stationary law. The mean of $J(x,\cdot)$ under $\bar\nu_x$ is
+\[
+  F(x)=\operatorname{diag}(\bar\nu_x)\,(T(x)-x).
+\]
+To replace $J(x_k,z_k)$ by its mean we solve the Poisson equation. Let $\Psi(x,\cdot)$ be the solution of $\Psi(x,z)-\sum_{z'}P_x(z,z')\Psi(x,z')=J(x,z)-F(x)$ with mean zero under $\bar\nu_x$. It is a smooth function of $x$. Put $Y_k=x_k+\alpha_k\Psi(x_k,z_k)$. Since $x_{k+1}-x_k=O(\alpha_k)$ and $\alpha_{k+1}-\alpha_k=O(\alpha_k^2)$, we get \eqref{eq:scheme} with
+\[
+  \eta_k=\alpha_k,\qquad e_{k+1}=\xi_ke_{z_k}+\Psi(x_k,z_{k+1})-\E\bigl[\Psi(x_k,z_{k+1})\bigm|\mathcal F_k\bigr].
+\]
+We check the two conditions of \cref{lem:avoid} at $y^*=x^*$.
+
+\emph{Instability.} Since $T(x^*)=x^*$, the derivative of $F$ at $x^*$ is $\operatorname{diag}(\bar\nu_{x^*})(T'(x^*)-I)$. By symmetry $\bar\nu_{x^*}$ gives the weight $p/N$ to each pair $(i,1)$ and $(1-p)/((n-1)N)$ to each other pair. Their ratio is $\bar w$, and \cref{lem:unstable} applies.
+
+\emph{Noise.} Let $l$ be the left eigenvector from \cref{lem:unstable}. Then $l\Pi=l$, so $\abs{\Pi e_{k+1}}\ge\abs{l\,e_{k+1}}/\abs l$. We have $J(x^*,z)=0$ for all $z$, so $\Psi(x^*,\cdot)=0$, and near $x^*$ the terms with $\Psi$ are small. What remains is $l(z_k)\xi_k$. Here $l(z_k)\ne0$.
+The variance of $\xi_k$ given $\mathcal F_k$ is bounded below near $x^*$, because the next action is random and the values of the first action and the others differ by $\beta$ at $x^*$. So $\E[\abs{\Pi e_{k+1}}^2|\mathcal F_k]$ is bounded below.
+
+\Cref{lem:avoid} gives $\Pr(Y_k\to x^*)=0$. Since $Y_k-x_k\to0$, this proves $\Pr(x_k\to x^*)=0$.
+
+\emph{Step 3: steps $h/(m+k_0)^\delta$ at the $m$-th visit.} We add the visit frequencies to the state. Let $\nu_k(z)$ be the number of visits to $z$ before time $k$, divided by $k$. Let $\eta_k=(k+1)^{-\delta}$ and $\varepsilon_k=(k+1)^{\delta-1}$. If $\delta<1$, the frequencies move more slowly than the values, and $\varepsilon_k\to0$ is the ratio of the two speeds. Since $\eta_k\varepsilon_k=\frac1{k+1}$, we have
+\[
+  \nu_{k+1}=\nu_k+\eta_k\varepsilon_k(e_{z_k}-\nu_k),\qquad\qquad\varepsilon_{k+1}=\varepsilon_k-(1-\delta)\eta_k\varepsilon_k^2+O(\eta_k^2),
+\]
+and while $\nu_k$ is bounded away from zero, the step at time $k$ is $\eta_kh\,\nu_k(z_k)^{-\delta}+O(\eta_k^2)$. So $(x_k,\nu_k,\varepsilon_k)$ is an iteration of the same kind, with the mean field
+\[
+  F(x,\nu,\varepsilon)=\bigl(h\operatorname{diag}(\bar\nu_x\nu^{-\delta})\,(T(x)-x),\ \varepsilon(\bar\nu_x-\nu),\ -(1-\delta)\varepsilon^2\bigr).
+\]
+On the event $x_k\to x^*$ we have $\nu_k\to\bar\nu_{x^*}$. Indeed, by the law of large numbers for bounded martingale differences and since $P_{x_k}\to P_{x^*}$, every limit point of $\nu_k$ is a stationary law of $P_{x^*}$.
+So it suffices to exclude convergence to $y^*=(x^*,\bar\nu_{x^*},\varepsilon^*)$, where $\varepsilon^*=\lim\varepsilon_k$ is $1$ if $\delta=1$ and $0$ otherwise. We have $F(y^*)=0$, and since $T(x^*)=x^*$, the derivative of $F$ at $y^*$ is
+\[
+  \begin{pmatrix}\Omega(T'(x^*)-I)&0&0\\ *&-\varepsilon^*I&0\\0&0&0\end{pmatrix}\qquad\text{with }\Omega=h\operatorname{diag}\bigl(\bar\nu_{x^*}^{1-\delta}\bigr).
+\]
+The ratio $w_1/w_2$ is $\bar w^{1-\delta}\in[1,\bar w]$. The left eigenvectors for eigenvalues with positive real part are $(l,0,0)$ with $l$ from \cref{lem:unstable}. The correction $\Psi$ is constructed as before, and its first component vanishes at $x=x^*$ for all $\nu$ and $\varepsilon$. The first component of the noise is $h\,\nu_k(z_k)^{-\delta}\xi_ke_{z_k}$ plus small terms, and we conclude as in Step~2.
+\end{proof}
+
+\paragraph{The example and the policy.} The proof also applies to the ring of three states in \cref{ex:rings}, with $-D^{\prime}(\beta)\approx0.0998$ in place of $\mu$. There \texttt{verify.py} checks that \eqref{eq:wave} has an eigenvalue with positive real part for $\zeta=e^{2\pi\sqrt{-1}/3}$ and all ratios $1\le w_1/w_2\le e^\beta$.
+In both cases the policy does not converge either. Otherwise the mean targets would approach those of a fixed policy, and by \cref{lem:limit} the table would converge.
+
+\paragraph{What one sees in practice.} The theorem does not say that SARSA follows a cycle, although \cref{fig:rings} looks like one.
+With steps $1/m$, SARSA moves on the time scale $\log k$. In a numerical solution of the mean dynamics of the values and visit frequencies on the ring of three states, one turn takes about $117$ units of this time. So during one turn the number of steps grows by the factor $e^{117}$, and nobody will ever see this oscillation.
+
+The theorem also needs that the next action is sampled. Expected SARSA replaces $q_k(z_{k+1})$ by its mean over the next action. Without random rewards it never moves from $x^*$ in \cref{ex:rings}.

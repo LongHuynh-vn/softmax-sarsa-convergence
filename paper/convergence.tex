@@ -1,0 +1,82 @@
+\section{Convergence up to the threshold}\label{sec:convergence}
+
+We prove \cref{thm:discount}(a). The three lemmas of this section are used again later. The first says that every pair is updated often enough. This is well known; \citet[Theorem~2]{Rokhlin19} proves it for nonincreasing steps that depend on both the time and the number of visits. The second says that SARSA is the iteration of $T$ with errors that vanish, and the third says when such an iteration converges.
+Let $\alpha_k(i)$ be the step of the entry $i\in Z$ at time $k$: it is $\alpha_k$ if $z_k=i$, and otherwise $0$.
+
+\begin{lemma}[Every pair is updated enough]\label{lem:visits}
+The tables $x_k$ stay in a bounded set that depends only on the problem, on $\beta$ and on the start. Almost surely, for every pair $i\in Z$,
+\begin{equation}\label{eq:steps}
+  \sum_k\alpha_k(i)=\infty\qquad\text{and}\qquad\sum_k\alpha_k(i)^2<\infty .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: bounded tables.} Let $\abs{\beta r_k}\le\rho$ and $B=\max\bigl(\norm{x_0},\rho/(1-\gamma)\bigr)$. If $\norm{x_k}\le B$, then the target in \eqref{eq:sarsa} is at most $\rho+\gamma B\le B$ in absolute value. The new entry is an average of the old one and the target. So $\norm{x_k}\le B$ for all $k$.
+
+\emph{Step 2: every pair is likely to be visited soon.} By Step~1 every action always has at least the probability $p_0=e^{-2B}/n$. Let $P_0$ be the smallest positive transition probability.
+From $s_{k+1}$ some path with at most $\#S-1$ transitions leads to the state of the pair $i$. The agent follows it and then takes the action of $i$ with probability at least $\eta=(p_0P_0)^{\#S}$, although its policy changes on the way. With $N=\#S$,
+\[
+  \Pr\bigl(z_j=i\text{ for some }k<j\le k+N\mid\mathcal F_k\bigr)\ge\eta\qquad\text{for all }k\text{ and }i .
+\]
+
+\emph{Step 3: sums over blocks.} Let $\chi_l=1$ if $i$ is visited at some time $j$ in the block $lN<j\le(l+1)N$, and $\chi_l=0$ otherwise. Let $b_l\ge0$ be numbers with $\sum_lb_l=\infty$ and $\sum_lb_l^2<\infty$.
+The sums of $b_l\bigl(\chi_l-\E[\chi_l|\mathcal F_{lN}]\bigr)$ form a martingale whose conditional variances add up to at most $\sum_lb_l^2$. So they converge almost surely \cite[Theorem~4.5.2]{Durrett19}.
+Since $\sum_lb_l\E[\chi_l|\mathcal F_{lN}]\ge\eta\sum_lb_l=\infty$, we get $\sum_lb_l\chi_l=\infty$ almost surely.
+
+\emph{Step 4: the two rules.} For the clock rule take $b_l=\alpha_{(l+1)N}$, the smallest step in block $l$. Since the steps do not increase, $\sum_lb_l=\infty$. Then $\sum_k\alpha_k(i)\ge\sum_lb_l\chi_l=\infty$, and $\sum_k\alpha_k(i)^2\le\sum_k\alpha_k^2<\infty$.
+For visit counts take $b_l=1/(l+1)$. It follows that $i$ is visited infinitely often. So $\sum_k\alpha_k(i)=\sum_mf(m)=\infty$ and $\sum_k\alpha_k(i)^2=\sum_mf(m)^2<\infty$.
+\end{proof}
+
+\begin{lemma}[SARSA is a perturbed iteration]\label{lem:noise}
+Almost surely there are tables $p_k$ with $p_k-x_k\to0$ such that for all $i\in Z$
+\begin{equation}\label{eq:perturbed}
+  p_{k+1}(i)=(1-\alpha_k(i))\,p_k(i)+\alpha_k(i)\bigl(T(p_k)(i)+e_k(i)\bigr),\qquad\qquad e_k\to0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\xi_k=\beta r_k+\gamma x_k(z_{k+1})-T(x_k)(z_k)$ be the noise in the target. Then $\E[\xi_k|\mathcal F_k]=0$, and $\abs{\xi_k}\le2B$ with $B$ from \cref{lem:visits}. The update \eqref{eq:sarsa} reads
+\[
+  x_{k+1}(i)=(1-\alpha_k(i))\,x_k(i)+\alpha_k(i)\bigl(T(x_k)(i)+\xi_k\bigr)\qquad\text{for all }i\in Z.
+\]
+The step $\alpha_k(i)$ is known given $\mathcal F_k$. So the sums of $\alpha_k(i)\xi_k$ form a martingale whose conditional variances add up to at most $4B^2\sum_k\alpha_k(i)^2$. This is finite almost surely by \eqref{eq:steps}, so the sums converge \cite[Theorem~4.5.2]{Durrett19}.
+Hence the remainders $t_k(i)=\sum_{j\ge k}\alpha_j(i)\xi_j$ exist and tend to zero. Put $p_k=x_k+t_k$. Since $t_{k+1}(i)=t_k(i)-\alpha_k(i)\xi_k$, the noise cancels:
+\[
+  p_{k+1}(i)=(1-\alpha_k(i))\,x_k(i)+\alpha_k(i)T(x_k)(i)+t_k(i)=(1-\alpha_k(i))\,p_k(i)+\alpha_k(i)\bigl(T(x_k)(i)+t_k(i)\bigr).
+\]
+This is \eqref{eq:perturbed} with $e_k=T(x_k)-T(p_k)+t_k$. It tends to zero, because the tables are bounded and $T$ is uniformly continuous on bounded sets.
+\end{proof}
+
+The third lemma contains no probability. For now, read $V_i(z)$ as the distance $\abs{z-x^*(i)}$. The general form is needed in \cref{sec:temperature}.
+
+\begin{lemma}[Convergence of a perturbed iteration]\label{lem:limit}
+Let $p_k$ be a bounded sequence of tables that satisfies \eqref{eq:perturbed} with some continuous map $G$ in place of $T$, where $\alpha_k(i)\in[0,1]$ and $\sum_k\alpha_k(i)=\infty$ for all $i$.
+For each $i\in Z$ let $V_i:\R\to[0,\infty)$ be continuous such that every set $\{V_i\le t\}$ is an interval, and put $V(x)=\max_iV_i(x(i))$. Suppose that
+\[
+  V(G(p_k))\le\omega(V(p_k))\qquad\text{for all large }k ,
+\]
+where $\omega:[0,\infty)\to[0,\infty)$ is nondecreasing and continuous from the right, and $\omega(t)<t$ for all $t>0$. Then $V(p_k)\to0$.
+\end{lemma}
+
+\begin{proof}
+Let $v=\limsup_kV(p_k)$, which is finite, and let $\eta>0$. For large $k$ we have $V(p_k)\le v+\eta$, so $V(G(p_k))\le\omega(v+\eta)$. Since $V_i$ is uniformly continuous on bounded sets and $e_k\to0$, for large $k$ all targets $G(p_k)(i)+e_k(i)$ lie in
+\[
+  J_i=\bigl\{z\in\R:V_i(z)\le\omega(v+\eta)+\eta\bigr\}.
+\]
+This is a closed interval, so the distance to $J_i$ is a convex function. By \eqref{eq:perturbed} the distance of $p_k(i)$ to $J_i$ is multiplied by at most $1-\alpha_k(i)$ in step $k$. The product of these factors is zero, because $\sum_k\alpha_k(i)=\infty$. So $p_k(i)$ approaches $J_i$, and
+\[
+  v\le\omega(v+\eta)+\eta .
+\]
+Let $\eta\to0$. We get $v\le\omega(v)$, and therefore $v=0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:discount}(a)]
+Let $x^*$ be the unique fixed point from \cref{prop:unique}. Fix a path for which \eqref{eq:steps} and \cref{lem:noise} hold, and let $Q$ be a cube that contains $x^*$ and all $p_k$. Take $V_i(z)=\abs{z-x^*(i)}$, so $V(x)=\norm{x-x^*}$, and
+\[
+  \omega(t)=\max\bigl\{\norm{T(x)-x^*}:x\in Q,\ \norm{x-x^*}\le t\bigr\}.
+\]
+Then $V(T(p_k))\le\omega(V(p_k))$ by definition. The function $\omega$ is nondecreasing, and it is continuous from the right because $Q$ is compact and $T$ is continuous.
+For $t>0$ the maximum is attained at some $x$. If $x=x^*$ it is $0$, and otherwise it is less than $\norm{x-x^*}\le t$ by \eqref{eq:strict}. So $\omega(t)<t$. By \cref{lem:limit}, $p_k\to x^*$, and so $x_k\to x^*$. The limit depends neither on the start nor on the step rule.
+\end{proof}
+
+The argument needs $\omega(t)<t$, but no contraction factor. So it includes the boundary $\gamma=\gamma_n$, and it gives no rate.

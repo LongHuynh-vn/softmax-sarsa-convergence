@@ -1,0 +1,48 @@
+\section{The constant for two actions}\label{sec:twoactions}
+
+It remains to prove $3.49\le c_2\le3.50$. For $n=2$ the condition \eqref{eq:adm} involves only two numbers. Let $\ell$ be the smaller value and $t\ge0$ the gap, so $y=(\ell+t,\ell)$. The smaller value has the probability $\sigma(t)=1/(1+e^t)$, and
+\[
+  m(y)=\ell+t-t\sigma(t),\qquad \partial_1m=1-a(t),\qquad \partial_2m=a(t)\qquad\text{with}\quad a(t)=\sigma(t)-t\sigma(t)\bigl(1-\sigma(t)\bigr).
+\]
+The function $a$ is positive for small gaps and negative for $t>1.28$. So \eqref{eq:adm} reads
+\begin{equation}\label{eq:adm2}
+  (1-a(t))\,W(\ell+t)+\abs{a(t)}\,W(\ell)\le W\bigl(\ell+t-t\sigma(t)\bigr)\qquad\text{for }\ell,t\ge0,\ \ell+t\le c .
+\end{equation}
+
+\paragraph{Upper bound.} To exclude an admissible function it suffices to test \eqref{eq:adm2} at finitely many points. The certificate has $160$ labels $u_j\in(0,c)$ with gaps $t_j$ and numbers $g_j>0$, for $c=3.5$. Write $y_j=(\ell_j+t_j,\ell_j)$ for the vector with gap $t_j$ and $m(y_j)=u_j$.
+Let $\hat g$ interpolate linearly between some of the points $(u_j,g_j)$ and the end points $(0,0)$ and $(c,0)$. The program gives
+\begin{equation}\label{eq:growth}
+  (1-a(t_j))\,\hat g(\ell_j+t_j)+\abs{a(t_j)}\,\hat g(\ell_j)>1.0005\,g_j\qquad\text{for all }j .
+\end{equation}
+Suppose that $W$ is admissible on $[0,c]$, and let $\rho=\max_jg_j/W(u_j)$, attained at the index $j$. Then $\hat g\le\rho W$ at all points of the interpolation. Since $W$ is concave, $\hat g\le\rho W$ on $[0,c]$.
+By \eqref{eq:adm2} the left side of \eqref{eq:growth} is at most $\rho W(u_j)=g_j$, a contradiction. So $c_2\le3.5$.
+
+\paragraph{Lower bound.} Here the certificate is an admissible function on $[0,3.49]$. It increases up to a maximum near $1.13$ and then decreases. On the decreasing part it is piecewise linear, and on the increasing part it is linear in $-e^{-\kappa z}$ between knots, with $\kappa=2.02$ and
+\begin{equation}\label{eq:shape}
+  W'(z)\,e^{\kappa z}\ \text{ is nonincreasing on the increasing part.}
+\end{equation}
+We need this for small gaps, where both sides of \eqref{eq:adm2} are almost equal.
+
+\begin{lemma}[Small gaps]\label{lem:small}
+Let $W>0$ be concave on $[0,c]$ with \eqref{eq:shape}. If $a=a(t)>0$ and
+\begin{equation}\label{eq:smallgap}
+  a\,e^{\kappa t}+1-a\ge e^{\kappa t\sigma(t)},
+\end{equation}
+then \eqref{eq:adm2} holds for this $t$ and all $\ell$.
+\end{lemma}
+
+\begin{proof}
+For $t=0$ both sides of \eqref{eq:adm2} are equal. Let $t>0$, $D=t\sigma(t)$ and $z=\ell+t-D$, and let $s$ be the right derivative of $W$ at $z$. We compare $W(\ell+t)$ and $W(\ell)$ with $W(z)$.
+
+If $s\ge0$, then \eqref{eq:shape} gives $W'(z')\le s\,e^{-\kappa(z'-z)}$ for $z'>z$ and $W'(z')\ge s\,e^{\kappa(z-z')}$ for $z'<z$, wherever $W'$ exists. Integration gives
+\[
+  W(\ell+t)-W(z)\le\frac s\kappa\bigl(1-e^{-\kappa D}\bigr),\qquad\qquad W(z)-W(\ell)\ge\frac s\kappa\bigl(e^{\kappa(t-D)}-1\bigr).
+\]
+So the left side of \eqref{eq:adm2} minus the right side, $(1-a)\bigl(W(\ell+t)-W(z)\bigr)-a\bigl(W(z)-W(\ell)\bigr)$, is at most $\frac s\kappa e^{-\kappa D}\bigl(e^{\kappa D}-(1-a)-a\,e^{\kappa t}\bigr)\le0$.
+
+If $s<0$, then concavity gives $W(\ell+t)-W(z)\le sD$ and $W(z)-W(\ell)\ge s(t-D)$. The same difference is at most $s\bigl((1-a)D-a(t-D)\bigr)=s(D-at)$. Here $D-at=t^2\sigma(t)(1-\sigma(t))\ge0$, and again the difference is not positive.
+\end{proof}
+
+The program proves \eqref{eq:smallgap} for $0<t\le0.19$ and \eqref{eq:adm2} for all larger gaps. For the latter it divides the triangle of all $(\ell,t)$ into small boxes.
+On a box it bounds the two values on the left side by lines that touch the concave function $W$ from above, and the value on the right side by a chord from below. What remains is linear in $\ell$ and elementary in $t$. It is bounded with its values at the corners and a bound for its second derivative in $t$.
+This proves $c_2\ge3.49$.

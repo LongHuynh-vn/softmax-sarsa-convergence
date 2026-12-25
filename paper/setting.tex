@@ -1,0 +1,39 @@
+\section{Setting}\label{sec:setting}
+
+\paragraph{Problems.} Let $S$ be a finite set of states. In every state the same $n\ge2$ actions are available. Action $a$ in state $s$ leads to state $s'$ with probability $P(s'|s,a)$ and pays a random reward with mean $r(s,a)$. All rewards are bounded, and the discount is $\gamma\in(0,1)$.
+We assume that the process is \emph{communicating}: every state can be reached from every other state by some sequence of actions. Let $Z$ be the set of all state--action pairs. A \emph{table} is an element of $\R^Z$.
+
+\paragraph{SARSA.} Let $z_k=(s_k,a_k)$ be the pair at time $k$. The agent receives the reward $r_k$, moves to $s_{k+1}$, draws $a_{k+1}$ from the softmax policy \eqref{eq:softmax} of its current table $q_k$, and changes one entry of the table:
+\[
+  q_{k+1}(z_k)=q_k(z_k)+\alpha_k\bigl(r_k+\gamma q_k(z_{k+1})-q_k(z_k)\bigr).
+\]
+Let $\mathcal F_k$ be the history up to and including $z_k$. It contains $q_k$, but not $r_k$ and $z_{k+1}$. Given $\mathcal F_k$, the mean of $r_k$ is $r(z_k)$ and $s_{k+1}$ has the law $P(\cdot|z_k)$.
+
+\paragraph{Step sizes.} We allow two kinds of \emph{step rules}, both with values in $[0,1]$.
+\begin{itemize}[nosep]
+\item \emph{Visit counts:} $\alpha_k=f(m)$ if time $k$ is the $m$-th visit to the pair $z_k$, where $\sum_mf(m)=\infty$ and $\sum_mf(m)^2<\infty$.
+\item \emph{Clock:} $\alpha_k$ is a fixed nonincreasing sequence with $\sum_k\alpha_k=\infty$ and $\sum_k\alpha_k^2<\infty$.
+\end{itemize}
+
+\paragraph{Scaling.} Multiply the table by $\beta$ and write $x_k=\beta q_k$. For $y\in\R^n$ let
+\[
+  p_i(y)=\frac{e^{y_i}}{\sum_je^{y_j}},\qquad\qquad m(y)=\sum_ip_i(y)\,y_i .
+\]
+The policy in state $s$ is $p(x_k(s,\cdot))$, and the update becomes
+\begin{equation}\label{eq:sarsa}
+  x_{k+1}(z_k)=x_k(z_k)+\alpha_k\bigl(\beta r_k+\gamma x_k(z_{k+1})-x_k(z_k)\bigr).
+\end{equation}
+So $\beta$ only multiplies the rewards: a low temperature is the same as large rewards. From now on we work with scaled tables. If all rewards change by $\rho$, all action values change by $\rho/(1-\gamma)$ and the policy does not change.
+
+\paragraph{The mean target.} Given $\mathcal F_k$, the target $\beta r_k+\gamma x_k(z_{k+1})$ in \eqref{eq:sarsa} has the mean $T(x_k)(z_k)$ with
+\begin{equation}\label{eq:T}
+  T(x)(s,a)=\beta r(s,a)+\gamma\sum_{s'}P(s'|s,a)\,m\bigl(x(s',\cdot)\bigr).
+\end{equation}
+This is exact, because the next action is drawn from the softmax policy of $x_k$.
+The table $q$ is self-consistent if and only if $x=\beta q$ is a \emph{fixed point}, $x=T(x)$.
+
+\paragraph{The softmax average.} Three facts about $m$ are used throughout. It is an average, so $\min_iy_i\le m(y)\le\max_iy_i$. Adding a constant to all entries adds it to $m(y)$. And
+\begin{equation}\label{eq:dm}
+  \partial_im(y)=p_i(y)\bigl(1+y_i-m(y)\bigr),\qquad\qquad\sum_i\partial_im(y)=1 .
+\end{equation}
+The derivative is negative for actions whose value is more than one unit below the average. If $\abs{\beta r_k}\le\rho$ always, then $T$ maps the cube $[-B,B]^Z$ with $B=\rho/(1-\gamma)$ into itself. By Brouwer's theorem a fixed point exists.

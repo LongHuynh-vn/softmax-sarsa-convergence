@@ -1,0 +1,110 @@
+\section{Introduction}\label{sec:intro}
+
+SARSA learns the values of actions while it acts. In state $s$ the agent takes an action $a$, receives a reward $r$, moves to a state $s'$, chooses its next action $a'$, and moves its estimate $q(s,a)$ a small step towards $r+\gamma q(s',a')$.
+The next action comes from a policy that is computed from the table $q$ itself. We study the softmax policy, also called the Boltzmann policy, with a fixed inverse temperature $\beta>0$:
+\begin{equation}\label{eq:softmax}
+  \pi_q(a\mid s)=\frac{e^{\beta q(s,a)}}{\sum_be^{\beta q(s,b)}} .
+\end{equation}
+If the policy were fixed, SARSA would converge to the action values of that policy. Here the policy moves together with the table, and it is not clear that anything converges.
+If there is a limit $q$, it must be \emph{self-consistent}: it must be the table of action values of its own policy $\pi_q$.
+Such a table always exists. There may be several.
+
+\citet[Theorem~5.3.5]{Szepesvari98} and \citet[Theorem~2]{Singh00} proved that SARSA converges if the policy depends only on the ranks of the values.
+For policies that depend on the values themselves, such as the Boltzmann policy, \citet[p.~88]{Szepesvari98} conjectured that ``the SARSA rule would not necessarily converge''.
+\citet[Section~2]{AsadiLittman17} show a run with a constant step size in which the estimates never become stable.
+We ask for which discounts and temperatures SARSA converges in \emph{every} problem.
+
+A \emph{problem} is a finite Markov decision process with $n\ge2$ actions in every state, a discount $\gamma\in(0,1)$ and bounded rewards, in which every state can be reached from every other state.
+A \emph{start} is an initial table with an initial state and action. The step sizes decrease in one of the two usual ways, with the number of visits to the current state--action pair or with time.
+They sum to infinity and their squares have a finite sum. \Cref{sec:setting} has the precise definitions.
+
+\begin{theorem}[Discount threshold]\label{thm:discount}
+Let $\gamma_n\in(0,1)$ be the solution of
+\begin{equation}\label{eq:gamma}
+  (n-1)\,\frac{1+\gamma}{1-\gamma}=e^{2/\gamma}.
+\end{equation}
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $\gamma\le\gamma_n$, then in every problem with $n$ actions, for every $\beta>0$ and for all step sizes of \cref{sec:setting}, SARSA converges almost surely to the same table from every start.
+\item If $\gamma_n<\gamma<1$, there are a problem with $n$ actions and a $\beta>0$ such that SARSA almost surely does not converge, from any start. This holds for the step $\frac h{(m+k_0)^\delta}$ at the $m$-th visit of a pair, and also for the step $\frac h{(k+k_0)^\delta}$ at time $k$, whenever $\frac12<\delta\le1$.
+\end{enumerate}
+\end{theorem}
+
+Here $h,k_0>0$ are such that all steps are at most $1$. So with these steps, and for every fixed $\beta$, SARSA converges in every problem if and only if $\gamma\le\gamma_n$. The value of $\beta$ does not matter, because it only multiplies the rewards. The problem in (b) has only one self-consistent table.
+
+The left side of \eqref{eq:gamma} increases in $\gamma$ and the right side decreases, so the solution is unique. Rounded down, $\gamma_2=0.8335$, $\gamma_3=0.7533$, $\gamma_5=0.6671$, $\gamma_{10}=0.5718$ and $\gamma_{100}=0.3719$. For many actions $\gamma_n$ tends to zero like $2/\log n$.
+Part (a) also holds, with the same proof, if the number of actions varies from state to state and is at most $n$.
+
+\begin{example}[Rings]\label{ex:rings}
+The states lie on a ring. In every state the action \emph{stay} pays $1$, and the action \emph{move} pays $0$ and leads to the next state. Let $\gamma=0.9$ and $\beta=2.4$.
+All states look the same. So there is a self-consistent table in which all of them have the same value. This value is $9.17$, and the agent stays with probability $0.917$.
+
+But neighbours want to be different. If the next state gets better, the agent moves more often and gives up the reward, and its own state gets worse. If the next state gets worse, its own state gets better.
+On a ring of \emph{two} states this leads to a second self-consistent table with the values $9.70$ and $8.96$, and to a third one with the states exchanged.
+On a ring of \emph{three} states, neighbours cannot all be different: good, bad, good, and the next one is the first again. The table with equal values is the only self-consistent one, but it is unstable, and SARSA never converges (\cref{sec:ring}). In \cref{fig:rings} the good state wanders around the ring.
+\end{example}
+
+\begin{figure}[ht]
+\begin{minipage}[c]{0.53\textwidth}
+\begin{tikzpicture}[x=6.5cm,y=1.9cm,font=\small]
+\draw[black!25,line width=0.4pt] (0,0)--(1,0);
+\input{ringthree}
+\draw (0,-0.9)--(1,-0.9) (0,-0.9)--(0,0.9) node[right,yshift=2pt]{value minus mean};
+\node[below] at (0.75,-0.94) {$k$};
+\foreach \k/\t in {0/0,0.5/50\,000,1/100\,000} {\draw (\k,-0.9)--(\k,-0.94) node[below]{$\t$};}
+\foreach \v in {-0.5,0,0.5} {\draw (0,\v)--(-0.012,\v) node[left]{$\v$};}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.43\textwidth}
+\caption{SARSA on the ring of three states in \cref{ex:rings}. Each curve is the value of one state minus the mean of the three, against the time $k$. The run starts at the table with equal values, with the steps $20/(k+2000)^{0.6}$. From the table $q=0$ one would see nothing: the agent then stays in one state for far longer than the time shown. This is a simulation and not a part of the proof.}
+\label{fig:rings}
+\end{minipage}
+\end{figure}
+
+\paragraph{What it means.} In applications the discount is usually larger than $\gamma_n$. A guarantee of convergence must then use the temperature, as in the next theorem, or the structure of the problem.
+Part (b) concerns the worst case, and our example is built for this purpose. We do not know how common this is in problems from applications. With steps of order $1/m$ the lack of convergence is invisible in practice, because the values move far too slowly (\cref{sec:ring-proof}).
+
+\paragraph{Why the average can react with the wrong sign.} The value of a state is the average of its action values under the softmax policy. If a bad action starts to look a little better, the average goes up, because one of its terms goes up. It also goes down, because the bad action is taken more often. If the action is bad enough, the second effect wins.
+Then the absolute values of the derivatives of the average add up to more than one. The largest possible sum is $\lambda_n=1/\gamma_n$.
+Discounting multiplies the influence of the next state by $\gamma$, and this compensates the overreaction in every problem exactly when $\gamma\lambda_n\le1$.
+
+This sum is large only if the scaled action values $\beta q(s,\cdot)$ in a state are far enough apart. At a high temperature they cannot be far apart in every state along a trajectory. This gives a second threshold.
+
+\begin{theorem}[Temperature threshold]\label{thm:temperature}
+For every $n\ge2$ there is a constant $c_n$ with $1\le c_n\le2+2/\gamma_n$ and the following properties. Let the expected rewards of all pairs lie in an interval of length $R>0$.
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $\beta R/(1-\gamma)<c_n$, then in every such problem with $n$ actions SARSA converges almost surely to the same table from every start.
+\item For every $c>c_n$ there is a $\gamma'<1$ such that for every $\gamma\in(\gamma',1)$ there is such a problem with $n$ actions which, with $\beta R/(1-\gamma)=c$, has at least two self-consistent tables.
+\item $3.49\le c_2\le3.50$.
+\end{enumerate}
+\end{theorem}
+
+Part (a) asks for a high temperature. For $n=2$, $R=1$ and $\gamma=0.99$ it asks for $\beta<0.0349$. In the long run the probabilities of two actions then differ at most by a factor of about $33$. Part (b) does not say what SARSA does in these problems.
+
+\paragraph{The proofs in one paragraph.} If $\gamma\lambda_n\le1$, the mean update of SARSA brings any two tables strictly closer in the maximum norm. So there is one self-consistent table, and a short argument with intervals shows that the noisy iteration reaches it.
+If $\gamma\lambda_n>1$, we take an odd ring. An argument about alternating signs shows that it has only one self-consistent table. A computation with waves around the ring shows that this table is unstable, and then the noise of SARSA drives the iteration away from it.
+For \cref{thm:temperature} we measure distances with a concave weight function $W$ on $[0,c]$. The constant $c_n$ is the supremum of all $c$ for which a suitable $W$ exists. If none exists, some perturbation grows along a loop, and this loop gives the problem.
+
+\subsection{Related work}
+
+\paragraph{The conjecture.} The conjecture of \citet{Szepesvari98} is a statement of existence, with the Boltzmann policy as an example, and \cref{thm:discount}(b) proves it. There is a second version in note~3 of \citet{Singh00}:
+``We conjecture that the same result does not hold for persistent Boltzmann exploration because related synchronous algorithms do not have a unique target of convergence (Littman, 1996).''
+The result meant there is convergence to an optimal restricted policy. By \cref{thm:discount}(b) it does not hold in general, because already the convergence fails. Our reason is a different one, since the ring has a unique target. \Cref{thm:discount}(a) shows the limits of both conjectures.
+\citet[Section~5]{Wagner13} calls the exact line between convergent and non-convergent soft-greedy methods an open problem.
+
+\paragraph{Non-convergence with one candidate limit.} \citet{Satpathy26} studies softmax learning at a fixed temperature with values that are shared by classes of state--action pairs.
+That paper already has almost sure non-convergence at low temperatures although the equilibrium is unique, once at every discount (Theorem~5) and once above a threshold in the discount of an example (Theorem~7). It also proves that cycles occur, and it uses the same method, the avoidance of unstable points.
+The cause there is the sharing. The value of the next state is a centered log-sum-exp, which is a non-expansion, so with one value for each pair that model is stable at every temperature.
+SARSA leads to the softmax average instead. To our knowledge, new here are a proof that SARSA with a softmax policy and one value for each pair can fail to converge, and a threshold that is exact for the class of all problems with $n$ actions.
+\citet[Theorem~6]{Bell21} have a bandit in which the policy almost surely does not converge although there is only one candidate, but its rewards depend on the policy.
+In the example of \citet[Theorem~1]{Chen26}, optimistic policy iteration with greedy policies fails to converge with positive probability, because the states are updated with different frequencies.
+
+\paragraph{Several self-consistent tables.} \citet[Lemma~C.3 and Section~3.7]{Littman96} shows that the Boltzmann average is not a non-expansion, and mentions examples with several fixed points. \citet[Section~2]{AsadiLittman17} and \citet[Appendix~B]{HeitzigPotham25} have small examples.
+The abstract of \citet{Polson26} describes a process with two states and three self-consistent tables, of which the symmetric one is unstable. The spectral radius $1.176$ given there equals $0.98\,\lambda_2$ to the digits shown, so that paper probably contains the constant $\lambda_2$ of \cref{lem:sensitivity}. This is our inference: the abstract does not state the discount, and we could not get the full text. We prove the lemma because we need it.
+In approximate value iteration, \citet{DeFariasVanRoy00} study the same mean update, written for state values. They show that a fixed point exists (Lemma~4.3), and give no condition for uniqueness.
+
+\paragraph{Convergence.} For $\gamma<\gamma_n$, part (a) of \cref{thm:discount} is not new in method. The proof of Theorem~2 of \citet{Singh00} works once the constant $\lambda_n$ is known, and so does Theorem~3 of \citet{Tsitsiklis94}.
+At $\gamma=\gamma_n$ there is no contraction factor below one. The closest result is Proposition~4.2 of \citet{Abounadi02} on asynchronous stochastic approximation for nonexpansive maps. It assumes that the map is nonexpansive for each value of the noise, and this does not hold for SARSA with a sampled next action.
+With linear features, SARSA(0) converges if the policy depends on the parameters with a sufficiently small Lipschitz constant \cite[Theorem~2]{Melo08}, which for softmax means a high temperature. \citet[Theorem~1]{Zou19} add a rate for a version with projections.
+\citet[Section~4]{Zhang23} write that for policies that depend only on the current state ``we still know nothing about the behavior of tabular SARSA for control''.
+
+\paragraph{What we searched.} Apart from the work above, we found neither threshold and no theorem like \cref{thm:discount}(b) in arXiv, OpenAlex and Google Scholar in December 2026. The search has gaps: we only filtered the 1189 papers that cite \citet{Singh00} by keywords.

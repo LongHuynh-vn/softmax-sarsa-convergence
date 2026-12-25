@@ -1,0 +1,62 @@
+\section{How strongly the softmax average can react}\label{sec:uniqueness}
+
+The discount threshold comes from one number, the largest total sensitivity $\lambda_n=1/\gamma_n$ of the average $m$. The constant $c_n$ of \cref{thm:temperature} is a different one and appears from \cref{sec:temperature} on.
+
+\begin{lemma}[Sensitivity]\label{lem:sensitivity}
+Let $\lambda_n=1/\gamma_n$ with $\gamma_n$ from \eqref{eq:gamma}. For all $y\in\R^n$,
+\[
+  \sum_{i=1}^n\abs{\partial_im(y)}\le\lambda_n .
+\]
+Equality holds exactly if one entry of $y$ exceeds each of the others by exactly $2\lambda_n$. The derivative in the largest entry is then $\frac{1+\lambda_n}2$, and its probability is $\frac12(1+\frac1{\lambda_n})$.
+\end{lemma}
+
+\begin{proof}
+Write $\ell=\log(n-1)$. Let $L$ be the set of all $i$ with $\partial_im(y)<0$, and $H$ its complement. Since the derivatives sum to one, $H$ is not empty and the sum of the absolute values is $1-2\sum_{i\in L}\partial_im(y)$.
+If $L$ is empty, this is $1<\lambda_n$. Otherwise let $\varepsilon\in(0,1)$ be the probability of $L$ under $p(y)$, and let $y_H$ and $y_L$ be the averages of $y$ over $H$ and $L$, weighted by $p(y)$.
+
+\emph{Step 1: reduction to two numbers.} We have $m(y)=(1-\varepsilon)y_H+\varepsilon y_L$, so $m(y)-y_L=(1-\varepsilon)(y_H-y_L)$. By \eqref{eq:dm},
+\begin{equation}\label{eq:norm-gap}
+  \sum_i\abs{\partial_im(y)}=1+2\varepsilon\bigl(m(y)-y_L-1\bigr)=1+2\varepsilon\bigl((1-\varepsilon)(y_H-y_L)-1\bigr).
+\end{equation}
+The gap $y_H-y_L$ cannot be large if $\varepsilon$ is not small. First, $y_H\le\max_Hy_i\le\log\sum_He^{y_i}$, with equality only if $H$ has one element.
+Second, $y_L$ is the average of $\log u_i$ with weights proportional to $u_i=e^{y_i}$. Since $u\log u$ is convex, Jensen's inequality gives $y_L\ge\log\bigl(\frac1{\#L}\sum_Lu_i\bigr)\ge\log\sum_Le^{y_i}-\ell$. Here $\#L\le n-1$ because $H$ is not empty, and equality holds only if $\#L=n-1$ and all $y_i$ in $L$ are equal.
+Subtract the two inequalities. Since $\sum_He^{y_i}/\sum_Le^{y_i}=(1-\varepsilon)/\varepsilon$,
+\begin{equation}\label{eq:gap}
+  y_H-y_L\le\log\frac{1-\varepsilon}\varepsilon+\ell .
+\end{equation}
+
+\emph{Step 2: one variable.} Define $w$ by $\frac{1-\varepsilon}\varepsilon=e^{2w}$. Then $\varepsilon=\frac12(1-\tanh w)$ and $\varepsilon(1-\varepsilon)=\frac14(1-\tanh^2w)$, and \eqref{eq:norm-gap} and \eqref{eq:gap} give
+\[
+  \sum_i\abs{\partial_im(y)}\le g(w):=\tanh w+\Bigl(w+\frac\ell2\Bigr)\bigl(1-\tanh^2w\bigr).
+\]
+For $w\le0$ we have $g(w)\le\frac\ell2$. For $w>0$,
+\[
+  g'(w)=2\bigl(1-\tanh^2w\bigr)\Bigl(1-\bigl(w+\tfrac\ell2\bigr)\tanh w\Bigr),
+\]
+and $(w+\frac\ell2)\tanh w$ increases from $0$ to $\infty$. So $g$ has its maximum over $w>0$ at the only point $w_*$ with $(w_*+\frac\ell2)\tanh w_*=1$.
+With $\lambda=w_*+\frac\ell2$ and $\tanh w_*=1/\lambda$, the maximum is $g(w_*)=\frac1\lambda+\lambda\bigl(1-\frac1{\lambda^2}\bigr)=\lambda$. Clearly $\lambda>1$ and $\lambda>\frac\ell2$, so $\lambda$ bounds the sum in all cases.
+
+\emph{Step 3: the equation.} By definition $\tanh(\lambda-\frac\ell2)=\frac1\lambda$. With $\gamma=1/\lambda$ this says $\frac{1+\gamma}{1-\gamma}=e^{2/\gamma-\ell}$, which is \eqref{eq:gamma}. So $\lambda=\lambda_n$.
+
+\emph{Step 4: equality.} Equality requires $w=w_*$ and equality in \eqref{eq:gap}. So $H$ has one element, the other $n-1$ entries are equal, and the gap is $2w_*+\ell=2\lambda_n$.
+Conversely, let $y$ have this form. The largest entry has probability $\frac12(1+\tanh w_*)=\frac12(1+\frac1{\lambda_n})$ and lies above $m(y)$ by $\frac12(1-\frac1{\lambda_n})2\lambda_n=\lambda_n-1$.
+By \eqref{eq:dm} its derivative is $\frac12(1+\frac1{\lambda_n})\lambda_n=\frac{1+\lambda_n}2$. The others are equal and sum to $\frac{1-\lambda_n}2<0$, so the absolute values add up to $\lambda_n$.
+\end{proof}
+
+We write $\norm\cdot$ for the maximum norm of vectors and tables.
+
+\begin{proposition}[Uniqueness]\label{prop:unique}
+For all tables $x\ne x'$ we have $\norm{T(x)-T(x')}\le\gamma\lambda_n\norm{x-x'}$, and
+\begin{equation}\label{eq:strict}
+  \norm{T(x)-T(x')}<\norm{x-x'}\qquad\text{if }\gamma\le\gamma_n .
+\end{equation}
+So $T$ has exactly one fixed point if $\gamma\le\gamma_n$.
+\end{proposition}
+
+\begin{proof}
+Let $y\ne y'$ in $\R^n$. Integrating the derivative along the segment from $y$ to $y'$, \cref{lem:sensitivity} gives $\abs{m(y)-m(y')}\le\lambda_n\norm{y-y'}$. This inequality is strict.
+Otherwise the sum of the absolute derivatives would be $\lambda_n$ at almost every point of the segment, and by continuity at every point.
+But the points with equality in \cref{lem:sensitivity} form $n$ disjoint parallel lines in the direction $(1,\dots,1)$. So the segment would lie in one of them, and $y-y'=(t,\dots,t)$ with $t\ne0$. Then $\abs{m(y)-m(y')}=\abs t<\lambda_n\abs t$, a contradiction.
+
+By \eqref{eq:T}, $\norm{T(x)-T(x')}$ is at most $\gamma\max_{s'}\abs{m(x(s',\cdot))-m(x'(s',\cdot))}$. States with $x(s',\cdot)=x'(s',\cdot)$ contribute $0$. So this is at most $\gamma\lambda_n\norm{x-x'}$, and if $\gamma\lambda_n\le1$ it is smaller than $\norm{x-x'}$. Two fixed points would contradict \eqref{eq:strict}, and one exists by \cref{sec:setting}.
+\end{proof}
